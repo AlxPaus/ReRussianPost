@@ -1,37 +1,13 @@
 package ru.posttrack.shipment
 
+import ru.posttrack.identity.UserId
 import ru.posttrack.pricing.DeliveryQuote
-import ru.posttrack.shared.EmailAddress
-import ru.posttrack.shared.ParcelParameters
-import ru.posttrack.shared.PhoneNumber
-import ru.posttrack.shared.PostalAddress
-import ru.posttrack.shared.ShipmentId
-import ru.posttrack.shared.TrackingNumber
-import ru.posttrack.shared.UserId
-import ru.posttrack.shared.WeightGrams
+import ru.posttrack.pricing.ParcelParameters
+import ru.posttrack.pricing.WeightGrams
 import java.time.Instant
 import java.time.LocalDate
 import kotlin.math.abs
 import kotlin.math.ceil
-
-enum class ShipmentStatus {
-    CREATED,
-    ACCEPTED,
-    IN_TRANSIT,
-    READY_FOR_PICKUP,
-    DELIVERED,
-}
-
-data class Recipient(
-    val fullName: String,
-    val phone: PhoneNumber,
-    val email: EmailAddress?,
-) {
-    init {
-        require(fullName.isNotBlank()) { "Recipient name must not be blank" }
-        require(fullName.length <= 200) { "Recipient name must not exceed 200 characters" }
-    }
-}
 
 class Shipment private constructor(
     val id: ShipmentId,
@@ -126,8 +102,7 @@ class Shipment private constructor(
             quote: DeliveryQuote,
             at: Instant,
         ): Shipment {
-            validateQuote(quote, senderId, from, to)
-            require(!quote.isExpired(at)) { "Quote has expired" }
+            validateCreation(senderId, from, to, quote, at)
             return Shipment(
                 id,
                 trackingNumber,
@@ -143,6 +118,17 @@ class Shipment private constructor(
                 at,
                 at,
             )
+        }
+
+        fun validateCreation(
+            senderId: UserId,
+            from: PostalAddress,
+            to: PostalAddress,
+            quote: DeliveryQuote,
+            at: Instant,
+        ) {
+            validateQuote(quote, senderId, from, to)
+            require(!quote.isExpired(at)) { "Quote has expired" }
         }
 
         fun restore(
@@ -193,8 +179,4 @@ class Shipment private constructor(
             }
         }
     }
-}
-
-fun interface TrackingNumberGenerator {
-    fun generate(): TrackingNumber
 }

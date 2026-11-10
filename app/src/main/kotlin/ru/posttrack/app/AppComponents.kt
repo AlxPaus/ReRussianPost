@@ -7,24 +7,26 @@ import ru.posttrack.app.application.TrackingApplicationService
 import ru.posttrack.app.application.WarehouseApplicationService
 import ru.posttrack.postgres.PostgresDatabase
 import ru.posttrack.postgres.PostgresDeliveryQuoteRepository
+import ru.posttrack.postgres.PostgresPostalTrackingEventRepository
 import ru.posttrack.postgres.PostgresPickupCodeRepository
 import ru.posttrack.postgres.PostgresShipmentRepository
 import ru.posttrack.postgres.PostgresStorageCellRepository
 import ru.posttrack.postgres.PostgresTrackingEventRepository
 import ru.posttrack.postgres.PostgresUserRepository
 import ru.posttrack.pricing.DeliveryQuoteProvider
-import ru.posttrack.shared.TrackingNumber
-import ru.posttrack.shipment.TrackingNumberGenerator
+import ru.posttrack.shipment.PostalShipmentProvider
+import ru.posttrack.tracking.PostalTrackingProvider
 import ru.posttrack.warehouse.PickupCodeGenerator
 import ru.posttrack.warehouse.PickupCodeHasher
 import java.security.SecureRandom
 import java.time.Clock
 import java.time.Duration
-import java.util.UUID
 
 class AppComponents(
     database: PostgresDatabase,
     quoteProvider: DeliveryQuoteProvider,
+    shipmentProvider: PostalShipmentProvider,
+    trackingProvider: PostalTrackingProvider,
     codeHasher: PickupCodeHasher,
     clock: Clock,
 ) {
@@ -40,12 +42,19 @@ class AppComponents(
             shipmentRepository,
             quotes,
             events,
-            TrackingNumberGenerator { TrackingNumber.of(UUID.randomUUID().toString().replace("-", "")) },
+            shipmentProvider,
             database,
             access,
             clock,
         )
-    val tracking = TrackingApplicationService(shipmentRepository, events, database, access)
+    val tracking =
+        TrackingApplicationService(
+            shipmentRepository,
+            PostgresPostalTrackingEventRepository(database),
+            trackingProvider,
+            database,
+            access,
+        )
     val warehouse =
         WarehouseApplicationService(
             shipmentRepository,

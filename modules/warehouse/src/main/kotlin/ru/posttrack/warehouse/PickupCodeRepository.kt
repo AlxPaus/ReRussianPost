@@ -1,6 +1,6 @@
 package ru.posttrack.warehouse
 
-import ru.posttrack.shared.ShipmentId
+import ru.posttrack.shipment.ShipmentId
 
 interface PickupCodeRepository {
     fun findByShipmentIdForUpdate(shipmentId: ShipmentId): PickupCode?

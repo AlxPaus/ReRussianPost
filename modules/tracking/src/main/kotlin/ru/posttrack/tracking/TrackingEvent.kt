@@ -1,8 +1,7 @@
 package ru.posttrack.tracking
 
-import ru.posttrack.shared.ShipmentId
-import ru.posttrack.shared.TrackingEventId
 import ru.posttrack.shipment.Shipment
+import ru.posttrack.shipment.ShipmentId
 import ru.posttrack.shipment.ShipmentStatus
 import java.time.Instant
 import java.time.LocalDate

@@ -5,9 +5,9 @@ import ru.posttrack.pricing.DeliveryQuote
 import ru.posttrack.pricing.DeliveryQuoteProvider
 import ru.posttrack.pricing.DeliveryQuoteRepository
 import ru.posttrack.pricing.QuoteRequest
-import ru.posttrack.shared.QuoteId
 import ru.posttrack.shared.TransactionManager
-import ru.posttrack.shared.UserId
+import ru.posttrack.identity.UserId
+import ru.posttrack.pricing.QuoteId
 import java.time.Clock
 import java.time.Duration
 
@@ -23,7 +23,7 @@ class PricingApplicationService(
         require(!quoteLifetime.isNegative && !quoteLifetime.isZero) { "Quote lifetime must be positive" }
     }
 
-    suspend fun calculate(
+    fun calculate(
         userId: UserId,
         request: QuoteRequest,
     ): DeliveryQuote {

@@ -1,7 +1,7 @@
 package ru.posttrack.postgres
 
-import ru.posttrack.shared.ShipmentId
-import ru.posttrack.shared.TrackingEventId
+import ru.posttrack.shipment.ShipmentId
+import ru.posttrack.tracking.TrackingEventId
 import ru.posttrack.shipment.ShipmentStatus
 import ru.posttrack.tracking.TrackingEvent
 import ru.posttrack.tracking.TrackingEventRepository

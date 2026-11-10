@@ -2,18 +2,19 @@ package ru.posttrack.app.application
 
 import ru.posttrack.identity.UserRole
 import ru.posttrack.pricing.DeliveryQuoteRepository
-import ru.posttrack.shared.PostalAddress
-import ru.posttrack.shared.QuoteId
-import ru.posttrack.shared.ShipmentId
-import ru.posttrack.shared.TrackingEventId
 import ru.posttrack.shared.TransactionManager
-import ru.posttrack.shared.UserId
-import ru.posttrack.shared.WeightGrams
+import ru.posttrack.identity.UserId
+import ru.posttrack.pricing.QuoteId
+import ru.posttrack.pricing.WeightGrams
+import ru.posttrack.shipment.PostalAddress
+import ru.posttrack.shipment.PostalShipmentOrder
+import ru.posttrack.shipment.PostalShipmentProvider
 import ru.posttrack.shipment.Recipient
 import ru.posttrack.shipment.Shipment
+import ru.posttrack.shipment.ShipmentId
 import ru.posttrack.shipment.ShipmentRepository
-import ru.posttrack.shipment.TrackingNumberGenerator
 import ru.posttrack.tracking.TrackingEvent
+import ru.posttrack.tracking.TrackingEventId
 import ru.posttrack.tracking.TrackingEventRepository
 import java.time.Clock
 import java.time.Instant
@@ -30,7 +31,7 @@ class ShipmentApplicationService(
     private val shipments: ShipmentRepository,
     private val quotes: DeliveryQuoteRepository,
     private val events: TrackingEventRepository,
-    private val trackingNumbers: TrackingNumberGenerator,
+    private val postalShipments: PostalShipmentProvider,
     private val transactions: TransactionManager,
     private val access: AccessPolicy,
     private val clock: Clock,
@@ -38,25 +39,47 @@ class ShipmentApplicationService(
     fun create(
         userId: UserId,
         command: CreateShipmentCommand,
-    ): Shipment =
-        transactions.execute {
+    ): Shipment {
+        val (quote, createdAt) =
+            transactions.execute {
+                access.requireRole(userId, UserRole.CLIENT)
+                val quote = quotes.findById(command.quoteId) ?: throw EntityNotFound("Quote")
+                if (quote.userId != userId) throw AccessDenied()
+                val now = clock.instant()
+                Shipment.validateCreation(userId, command.from, command.to, quote, now)
+                quote to now
+            }
+        val id = ShipmentId.random()
+        val trackingNumber =
+            postalShipments.create(
+                PostalShipmentOrder(
+                    orderNumber = id.value.toString(),
+                    recipient = command.recipient,
+                    from = command.from,
+                    to = command.to,
+                    parcel = quote.request.parcel,
+                    productCode = quote.productCode,
+                ),
+            )
+        return transactions.execute {
             access.requireRole(userId, UserRole.CLIENT)
-            val quote = quotes.findById(command.quoteId) ?: throw EntityNotFound("Quote")
-            if (quote.userId != userId) throw AccessDenied()
+            val currentQuote = quotes.findById(command.quoteId) ?: throw EntityNotFound("Quote")
+            if (currentQuote.userId != userId) throw AccessDenied()
             val shipment =
                 Shipment.create(
-                    id = ShipmentId.random(),
-                    trackingNumber = trackingNumbers.generate(),
+                    id = id,
+                    trackingNumber = trackingNumber,
                     senderId = userId,
                     recipient = command.recipient,
                     from = command.from,
                     to = command.to,
-                    quote = quote,
-                    at = clock.instant(),
+                    quote = currentQuote,
+                    at = createdAt,
                 )
             saveWithEvent(shipment, command.from.postalCode.value)
             shipment
         }
+    }
 
     fun accept(
         userId: UserId,

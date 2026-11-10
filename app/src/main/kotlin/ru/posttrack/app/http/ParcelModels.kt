@@ -1,11 +1,11 @@
 package ru.posttrack.app.http
 
 import kotlinx.serialization.Serializable
-import ru.posttrack.shared.DimensionsCm
-import ru.posttrack.shared.ParcelParameters
-import ru.posttrack.shared.PostalAddress
 import ru.posttrack.shared.PostalCode
-import ru.posttrack.shared.WeightGrams
+import ru.posttrack.pricing.DimensionsCm
+import ru.posttrack.pricing.ParcelParameters
+import ru.posttrack.pricing.WeightGrams
+import ru.posttrack.shipment.PostalAddress
 
 @Serializable
 data class ParcelDto(
@@ -23,10 +23,13 @@ data class AddressDto(
     val region: String,
     val city: String,
     val addressLine: String,
+    val street: String? = null,
+    val house: String? = null,
+    val room: String? = null,
 ) {
-    fun toDomain(): PostalAddress = PostalAddress(PostalCode(postalCode), region, city, addressLine)
+    fun toDomain(): PostalAddress = PostalAddress(PostalCode(postalCode), region, city, addressLine, street, house, room)
 }
 
 fun ParcelParameters.toDto(): ParcelDto = ParcelDto(weight.value, dimensions.length, dimensions.width, dimensions.height)
 
-fun PostalAddress.toDto(): AddressDto = AddressDto(postalCode.value, region, city, addressLine)
+fun PostalAddress.toDto(): AddressDto = AddressDto(postalCode.value, region, city, addressLine, street, house, room)

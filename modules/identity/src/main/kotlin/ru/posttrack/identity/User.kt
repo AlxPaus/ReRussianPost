@@ -1,20 +1,7 @@
 package ru.posttrack.identity
 
 import ru.posttrack.shared.EmailAddress
-import ru.posttrack.shared.UserId
 import java.time.Instant
-
-enum class UserRole {
-    CLIENT,
-    OPERATOR,
-    COURIER,
-    ADMIN,
-}
-
-enum class UserStatus {
-    ACTIVE,
-    SUSPENDED,
-}
 
 data class User(
     val id: UserId,

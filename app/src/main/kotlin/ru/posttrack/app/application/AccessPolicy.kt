@@ -4,7 +4,7 @@ import ru.posttrack.identity.User
 import ru.posttrack.identity.UserRepository
 import ru.posttrack.identity.UserRole
 import ru.posttrack.identity.UserStatus
-import ru.posttrack.shared.UserId
+import ru.posttrack.identity.UserId
 import ru.posttrack.shipment.Shipment
 
 class AccessPolicy(

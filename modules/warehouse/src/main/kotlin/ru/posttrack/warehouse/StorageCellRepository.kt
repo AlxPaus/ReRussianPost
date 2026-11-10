@@ -1,7 +1,6 @@
 package ru.posttrack.warehouse
 
-import ru.posttrack.shared.ShipmentId
-import ru.posttrack.shared.StorageCellId
+import ru.posttrack.shipment.ShipmentId
 
 interface StorageCellRepository {
     fun findByShipmentId(shipmentId: ShipmentId): StorageCell?

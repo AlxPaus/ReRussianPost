@@ -1,6 +1,6 @@
 package ru.posttrack.tracking
 
-import ru.posttrack.shared.ShipmentId
+import ru.posttrack.shipment.ShipmentId
 
 interface TrackingEventRepository {
     fun findByShipmentId(shipmentId: ShipmentId): List<TrackingEvent>

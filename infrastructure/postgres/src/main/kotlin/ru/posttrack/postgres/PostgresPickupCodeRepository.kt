@@ -1,6 +1,6 @@
 package ru.posttrack.postgres
 
-import ru.posttrack.shared.ShipmentId
+import ru.posttrack.shipment.ShipmentId
 import ru.posttrack.warehouse.PickupCode
 import ru.posttrack.warehouse.PickupCodeRepository
 import java.sql.ResultSet

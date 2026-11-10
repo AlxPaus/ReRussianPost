@@ -4,10 +4,9 @@ import kotlinx.serialization.Serializable
 import ru.posttrack.app.application.CreateShipmentCommand
 import ru.posttrack.shared.EmailAddress
 import ru.posttrack.shared.PhoneNumber
-import ru.posttrack.shared.QuoteId
+import ru.posttrack.pricing.QuoteId
 import ru.posttrack.shipment.Recipient
 import ru.posttrack.shipment.Shipment
-import ru.posttrack.tracking.TrackingEvent
 
 @Serializable
 data class RecipientDto(
@@ -26,7 +25,12 @@ data class CreateShipmentRequest(
     val to: AddressDto,
 ) {
     fun toCommand(): CreateShipmentCommand =
-        CreateShipmentCommand(QuoteId(parseUuid(quoteId)), recipient.toDomain(), from.toDomain(), to.toDomain())
+        CreateShipmentCommand(
+            QuoteId(parseUuid(quoteId)),
+            recipient.toDomain(),
+            from.toDomain(),
+            to.toDomain(),
+        )
 }
 
 @Serializable
@@ -62,15 +66,6 @@ data class ShipmentResponse(
     val updatedAt: String,
 )
 
-@Serializable
-data class TrackingEventResponse(
-    val id: String,
-    val status: String,
-    val location: String,
-    val expectedDeliveryDate: String?,
-    val occurredAt: String,
-)
-
 fun Shipment.toResponse(): ShipmentResponse =
     ShipmentResponse(
         id = id.value.toString(),
@@ -86,6 +81,3 @@ fun Shipment.toResponse(): ShipmentResponse =
         createdAt = createdAt.toString(),
         updatedAt = updatedAt.toString(),
     )
-
-fun TrackingEvent.toResponse(): TrackingEventResponse =
-    TrackingEventResponse(id.value.toString(), status.name, location, expectedDeliveryDate?.toString(), occurredAt.toString())

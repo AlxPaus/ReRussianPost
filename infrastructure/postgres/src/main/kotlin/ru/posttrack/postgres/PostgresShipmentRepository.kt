@@ -2,12 +2,12 @@ package ru.posttrack.postgres
 
 import ru.posttrack.shared.EmailAddress
 import ru.posttrack.shared.PhoneNumber
-import ru.posttrack.shared.PostalAddress
 import ru.posttrack.shared.PostalCode
-import ru.posttrack.shared.ShipmentId
-import ru.posttrack.shared.TrackingNumber
-import ru.posttrack.shared.UserId
-import ru.posttrack.shared.WeightGrams
+import ru.posttrack.identity.UserId
+import ru.posttrack.pricing.WeightGrams
+import ru.posttrack.shipment.PostalAddress
+import ru.posttrack.shipment.ShipmentId
+import ru.posttrack.shipment.TrackingNumber
 import ru.posttrack.shipment.Recipient
 import ru.posttrack.shipment.Shipment
 import ru.posttrack.shipment.ShipmentRepository
@@ -91,7 +91,7 @@ class PostgresShipmentRepository(
 private fun ResultSet.toShipment(): Shipment =
     Shipment.restore(
         id = ShipmentId(getObject("id", UUID::class.java)),
-        trackingNumber = TrackingNumber.of(getString("tracking_number")),
+        trackingNumber = TrackingNumber.restore(getString("tracking_number")),
         senderId = UserId(getObject("sender_id", UUID::class.java)),
         recipient =
             Recipient(

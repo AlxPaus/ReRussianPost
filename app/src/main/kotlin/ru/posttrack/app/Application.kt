@@ -20,8 +20,10 @@ import org.slf4j.event.Level
 import ru.posttrack.app.http.apiRoutes
 import ru.posttrack.app.http.configureApiErrors
 import ru.posttrack.app.infrastructure.HmacPickupCodeHasher
-import ru.posttrack.app.infrastructure.RussianPostQuoteProvider
-import ru.posttrack.app.infrastructure.russianPostClient
+import ru.posttrack.app.infrastructure.russianpost.RussianPostQuoteProvider
+import ru.posttrack.app.infrastructure.russianpost.RussianPostShipmentProvider
+import ru.posttrack.app.infrastructure.russianpost.RussianPostTrackingProvider
+import ru.posttrack.app.infrastructure.russianpost.russianPostClient
 import ru.posttrack.postgres.DatabaseConfig
 import ru.posttrack.postgres.DatabaseHealth
 import ru.posttrack.postgres.PostgresDatabase
@@ -33,18 +35,30 @@ fun main() {
     val codeHasher = HmacPickupCodeHasher(requireNotNull(environment["PICKUP_CODE_SECRET"]) { "PICKUP_CODE_SECRET is required" })
     PostgresDatabase.connect(DatabaseConfig.fromEnvironment(environment)).use { database ->
         database.migrate()
-        russianPostClient().use { client ->
-            val provider = RussianPostQuoteProvider(client, environment["RUSSIAN_POST_TOKEN"], environment["RUSSIAN_POST_USER_KEY"], clock)
-            val components = AppComponents(database, provider, codeHasher, clock)
-            embeddedServer(
-                factory = CIO,
-                host = environment["APP_HOST"] ?: "0.0.0.0",
-                port = environment["APP_PORT"]?.toIntOrNull() ?: 8080,
-                module = {
-                    postTrackModule(database, components)
-                },
-            ).start(wait = true)
-        }
+        val httpClient = russianPostClient()
+        val provider =
+            RussianPostQuoteProvider(
+                httpClient,
+                environment["RUSSIAN_POST_TOKEN"],
+                environment["RUSSIAN_POST_USER_KEY"],
+                clock,
+            )
+        val shipmentProvider =
+            RussianPostShipmentProvider(
+                httpClient,
+                environment["RUSSIAN_POST_TOKEN"],
+                environment["RUSSIAN_POST_USER_KEY"],
+            )
+        val trackingProvider = RussianPostTrackingProvider(httpClient, environment["RUSSIAN_POST_TRACKING_TOKEN"])
+        val components = AppComponents(database, provider, shipmentProvider, trackingProvider, codeHasher, clock)
+        embeddedServer(
+            factory = CIO,
+            host = environment["APP_HOST"] ?: "0.0.0.0",
+            port = environment["APP_PORT"]?.toIntOrNull() ?: 8080,
+            module = {
+                postTrackModule(database, components)
+            },
+        ).start(wait = true)
     }
 }
 

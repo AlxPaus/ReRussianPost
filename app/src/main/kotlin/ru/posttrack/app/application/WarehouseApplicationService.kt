@@ -2,14 +2,13 @@ package ru.posttrack.app.application
 
 import ru.posttrack.identity.UserRole
 import ru.posttrack.shared.PostalCode
-import ru.posttrack.shared.ShipmentId
-import ru.posttrack.shared.StorageCellId
-import ru.posttrack.shared.TrackingEventId
 import ru.posttrack.shared.TransactionManager
-import ru.posttrack.shared.UserId
+import ru.posttrack.identity.UserId
 import ru.posttrack.shipment.Shipment
+import ru.posttrack.shipment.ShipmentId
 import ru.posttrack.shipment.ShipmentRepository
 import ru.posttrack.tracking.TrackingEvent
+import ru.posttrack.tracking.TrackingEventId
 import ru.posttrack.tracking.TrackingEventRepository
 import ru.posttrack.warehouse.PickupCode
 import ru.posttrack.warehouse.PickupCodeGenerator
@@ -17,6 +16,7 @@ import ru.posttrack.warehouse.PickupCodeHasher
 import ru.posttrack.warehouse.PickupCodeRepository
 import ru.posttrack.warehouse.PickupService
 import ru.posttrack.warehouse.StorageCell
+import ru.posttrack.warehouse.StorageCellId
 import ru.posttrack.warehouse.StorageCellRepository
 import ru.posttrack.warehouse.WarehouseService
 import java.time.Clock

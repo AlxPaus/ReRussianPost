@@ -4,5 +4,6 @@ plugins {
 
 dependencies {
     implementation(project(":shared"))
+    implementation(project(":modules:identity"))
     implementation(project(":modules:pricing"))
 }
