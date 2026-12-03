@@ -1,0 +1,74 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-posttrack}
+      POSTGRES_USER: ${POSTGRES_USER:-posttrack}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-posttrack}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - posttrack-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  kafka:
+    image: apache/kafka:4.1.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+
+  tracking:
+    build:
+      context: .
+      dockerfile: tracking-service/Dockerfile
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-posttrack}
+      DATABASE_USER: ${POSTGRES_USER:-posttrack}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-posttrack}
+      KAFKA_BROKERS: kafka:9092
+      RUSSIAN_POST_TRACKING_TOKEN: ${RUSSIAN_POST_TRACKING_TOKEN:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    stop_grace_period: 60s
+
+  app:
+    stop_grace_period: 100s
+    build: .
+    environment:
+      APP_PORT: 8080
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-posttrack}
+      DATABASE_USER: ${POSTGRES_USER:-posttrack}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-posttrack}
+      PICKUP_CODE_SECRET: ${PICKUP_CODE_SECRET:?Set PICKUP_CODE_SECRET in .env}
+      RUSSIAN_POST_TOKEN: ${RUSSIAN_POST_TOKEN:-}
+      RUSSIAN_POST_USER_KEY: ${RUSSIAN_POST_USER_KEY:-}
+      TRACKING_GRPC_TARGET: tracking:9090
+      KAFKA_BROKERS: kafka:9092
+    ports:
+      - "127.0.0.1:${APP_HOST_PORT:-8080}:8080"
+    depends_on:
+      tracking:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+
+volumes:
+  posttrack-data:
+  kafka-data:
