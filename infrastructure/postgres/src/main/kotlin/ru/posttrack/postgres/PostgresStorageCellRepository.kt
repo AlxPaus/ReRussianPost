@@ -2,8 +2,8 @@ package ru.posttrack.postgres
 
 import ru.posttrack.shared.PostalCode
 import ru.posttrack.shipment.ShipmentId
-import ru.posttrack.warehouse.StorageCellId
 import ru.posttrack.warehouse.StorageCell
+import ru.posttrack.warehouse.StorageCellId
 import ru.posttrack.warehouse.StorageCellRepository
 import java.sql.ResultSet
 import java.util.UUID

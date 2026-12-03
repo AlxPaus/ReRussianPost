@@ -1,11 +1,11 @@
 package ru.posttrack.postgres
 
 import ru.posttrack.identity.User
+import ru.posttrack.identity.UserId
 import ru.posttrack.identity.UserRepository
 import ru.posttrack.identity.UserRole
 import ru.posttrack.identity.UserStatus
 import ru.posttrack.shared.EmailAddress
-import ru.posttrack.identity.UserId
 import java.util.UUID
 
 class PostgresUserRepository(

@@ -10,3 +10,6 @@ out
 .env
 .env.*
 .DS_Store
+tests
+**/src/test
+README.md

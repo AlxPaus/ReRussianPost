@@ -1,17 +1,17 @@
 package ru.posttrack.postgres
 
+import ru.posttrack.identity.UserId
+import ru.posttrack.pricing.WeightGrams
 import ru.posttrack.shared.EmailAddress
 import ru.posttrack.shared.PhoneNumber
 import ru.posttrack.shared.PostalCode
-import ru.posttrack.identity.UserId
-import ru.posttrack.pricing.WeightGrams
 import ru.posttrack.shipment.PostalAddress
-import ru.posttrack.shipment.ShipmentId
-import ru.posttrack.shipment.TrackingNumber
 import ru.posttrack.shipment.Recipient
 import ru.posttrack.shipment.Shipment
+import ru.posttrack.shipment.ShipmentId
 import ru.posttrack.shipment.ShipmentRepository
 import ru.posttrack.shipment.ShipmentStatus
+import ru.posttrack.shipment.TrackingNumber
 import java.sql.ResultSet
 import java.time.LocalDate
 import java.util.UUID

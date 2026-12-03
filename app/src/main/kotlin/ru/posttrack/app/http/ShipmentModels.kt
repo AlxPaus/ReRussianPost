@@ -2,9 +2,9 @@ package ru.posttrack.app.http
 
 import kotlinx.serialization.Serializable
 import ru.posttrack.app.application.CreateShipmentCommand
+import ru.posttrack.pricing.QuoteId
 import ru.posttrack.shared.EmailAddress
 import ru.posttrack.shared.PhoneNumber
-import ru.posttrack.pricing.QuoteId
 import ru.posttrack.shipment.Recipient
 import ru.posttrack.shipment.Shipment
 

@@ -9,6 +9,11 @@ application {
 }
 
 dependencies {
+    implementation(project(":contracts"))
+    implementation(libs.grpc.netty)
+    implementation(libs.kafka)
+    testImplementation(kotlin("test-junit5"))
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.12.2")
     implementation(project(":shared"))
     implementation(project(":modules:identity"))
     implementation(project(":modules:pricing"))

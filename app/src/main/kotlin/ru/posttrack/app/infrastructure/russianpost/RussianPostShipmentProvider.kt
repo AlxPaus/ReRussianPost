@@ -21,11 +21,15 @@ class RussianPostShipmentProvider(
     private val client: HttpClient,
     private val token: String?,
     private val userKey: String?,
+    private val baseUrl: String,
 ) : PostalShipmentProvider {
     override fun create(order: PostalShipmentOrder): TrackingNumber {
         if (token.isNullOrBlank() || userKey.isNullOrBlank()) throw ShipmentProviderUnavailable()
         val destination = order.to.postalComponents()
-        val nameParts = order.recipient.fullName.trim().split(WHITESPACE)
+        val nameParts =
+            order.recipient.fullName
+                .trim()
+                .split(WHITESPACE)
         val requestOrder =
             OtpravkaOrder(
                 orderNumber = order.orderNumber,
@@ -35,8 +39,13 @@ class RussianPostShipmentProvider(
                 surname = nameParts.first(),
                 givenName = nameParts.getOrElse(1) { nameParts.first() },
                 middleName = nameParts.drop(2).joinToString(" ").ifBlank { null },
-                recipientPhone = order.recipient.phone.value.filter(Char::isDigit).toLong(),
-                indexTo = order.to.postalCode.value.toInt(),
+                recipientPhone =
+                    order.recipient.phone.value
+                        .filter(Char::isDigit)
+                        .toLong(),
+                indexTo =
+                    order.to.postalCode.value
+                        .toInt(),
                 regionTo = order.to.region,
                 placeTo = order.to.city,
                 streetTo = destination.street,
@@ -115,7 +124,7 @@ class RussianPostShipmentProvider(
     ): HttpResponse<String> {
         val builder =
             HttpRequest
-                .newBuilder(URI.create("$API_URL$path"))
+                .newBuilder(URI.create("$baseUrl$path"))
                 .timeout(Duration.ofSeconds(20))
                 .header("Authorization", "AccessToken $token")
                 .header("X-User-Authorization", "Basic $userKey")
@@ -161,7 +170,6 @@ class RussianPostShipmentProvider(
     }
 
     companion object {
-        private const val API_URL = "https://otpravka-api.pochta.ru"
         private val WHITESPACE = Regex("\\s+")
         private val ADDRESS_PATTERN =
             Regex(

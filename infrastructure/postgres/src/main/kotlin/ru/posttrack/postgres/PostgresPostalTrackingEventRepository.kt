@@ -9,7 +9,7 @@ class PostgresPostalTrackingEventRepository(
     private val database: PostgresDatabase,
 ) : PostalTrackingEventRepository {
     override fun findByTrackingNumber(trackingNumber: TrackingNumber): List<PostalTrackingEvent> {
-        val sql = "SELECT * FROM posttrack.postal_tracking_events WHERE tracking_number = ? ORDER BY occurred_at"
+        val sql = "SELECT * FROM tracking.postal_tracking_events WHERE tracking_number = ? ORDER BY occurred_at"
         return database.connection().prepareStatement(sql).use { statement ->
             statement.setString(1, trackingNumber.value)
             statement.executeQuery().use { rows ->
@@ -23,7 +23,7 @@ class PostgresPostalTrackingEventRepository(
     override fun saveAll(events: List<PostalTrackingEvent>) {
         val sql =
             """
-            INSERT INTO posttrack.postal_tracking_events
+            INSERT INTO tracking.postal_tracking_events
                 (tracking_number, operation_type, operation_attribute, status, location, occurred_at)
             VALUES (?, ?, ?, ?, ?, ?)
             ON CONFLICT DO NOTHING

@@ -21,6 +21,12 @@ internal fun Route.trackingRoutes(services: AppComponents) {
                 }
             call.respond(shipment.toResponse())
         }
+        get("/timeline") {
+            val userId = call.userId()
+            val number = TrackingNumber.of(call.parameters["trackingNumber"] ?: throw BadRequestException("trackingNumber is required"))
+            val events = withContext(Dispatchers.IO) { services.tracking.timeline(userId, number) }
+            call.respond(events.map { it.toResponse() })
+        }
         get("/events") {
             val userId = call.userId()
             val value = call.parameters["trackingNumber"] ?: throw BadRequestException("trackingNumber is required")

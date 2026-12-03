@@ -1,0 +1,28 @@
+syntax = "proto3";
+package posttrack.v1;
+option java_package = "ru.posttrack.contract";
+option java_multiple_files = true;
+
+service Tracking {
+  rpc PostalHistory (PostalHistoryRequest) returns (PostalHistoryReply);
+  rpc Timeline (TimelineRequest) returns (TimelineReply);
+}
+message PostalHistoryRequest { string tracking_number = 1; }
+message PostalHistoryReply { repeated PostalOperation events = 1; }
+message PostalOperation {
+  int32 operation_type = 1;
+  int32 operation_attribute = 2;
+  string status = 3;
+  string location = 4;
+  string occurred_at = 5;
+}
+message TimelineRequest { string shipment_id = 1; }
+message TimelineReply { repeated ShipmentEvent events = 1; }
+message ShipmentEvent {
+  string id = 1;
+  string shipment_id = 2;
+  string status = 3;
+  string location = 4;
+  string occurred_at = 5;
+  optional string expected_delivery_date = 6;
+}

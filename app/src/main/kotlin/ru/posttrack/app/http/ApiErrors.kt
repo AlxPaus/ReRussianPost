@@ -12,13 +12,15 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import ru.posttrack.app.application.AccessDenied
 import ru.posttrack.app.application.EntityNotFound
+import ru.posttrack.app.infrastructure.TrackingFailure
+import ru.posttrack.app.infrastructure.TrackingTimeout
+import ru.posttrack.app.infrastructure.TrackingUnavailable
 import ru.posttrack.app.infrastructure.russianpost.QuoteProviderFailure
 import ru.posttrack.app.infrastructure.russianpost.QuoteProviderUnavailable
 import ru.posttrack.app.infrastructure.russianpost.ShipmentProviderFailure
 import ru.posttrack.app.infrastructure.russianpost.ShipmentProviderUnavailable
-import ru.posttrack.app.infrastructure.russianpost.TrackingProviderFailure
-import ru.posttrack.app.infrastructure.russianpost.TrackingProviderUnavailable
 import java.sql.SQLException
+import java.sql.SQLTransientConnectionException
 import java.time.format.DateTimeParseException
 
 fun Application.configureApiErrors() {
@@ -57,11 +59,15 @@ fun Application.configureApiErrors() {
             val status = HttpStatusCode.BadGateway
             call.respond(status, problem(status, cause.message!!))
         }
-        exception<TrackingProviderUnavailable> { call, cause ->
+        exception<TrackingTimeout> { call, cause ->
+            val status = HttpStatusCode.GatewayTimeout
+            call.respond(status, problem(status, cause.message!!))
+        }
+        exception<TrackingUnavailable> { call, cause ->
             val status = HttpStatusCode.ServiceUnavailable
             call.respond(status, problem(status, cause.message!!))
         }
-        exception<TrackingProviderFailure> { call, cause ->
+        exception<TrackingFailure> { call, cause ->
             logger.warn("Russian Post tracking provider failed", cause)
             val status = HttpStatusCode.BadGateway
             call.respond(status, problem(status, cause.message!!))
@@ -80,6 +86,11 @@ fun Application.configureApiErrors() {
                 val status = HttpStatusCode.Conflict
                 call.respond(status, problem(status, "An entry with these identifiers already exists"))
             } else {
+                if (cause is SQLTransientConnectionException || cause.sqlState?.startsWith("08") == true) {
+                    val status = HttpStatusCode.ServiceUnavailable
+                    call.respond(status, problem(status, "Database unavailable"))
+                    return@exception
+                }
                 logger.error("Database operation failed", cause)
                 val status = HttpStatusCode.InternalServerError
                 call.respond(status, problem(status, "Internal server error"))

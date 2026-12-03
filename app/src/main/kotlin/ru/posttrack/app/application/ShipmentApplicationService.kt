@@ -1,11 +1,11 @@
 package ru.posttrack.app.application
 
+import ru.posttrack.identity.UserId
 import ru.posttrack.identity.UserRole
 import ru.posttrack.pricing.DeliveryQuoteRepository
-import ru.posttrack.shared.TransactionManager
-import ru.posttrack.identity.UserId
 import ru.posttrack.pricing.QuoteId
 import ru.posttrack.pricing.WeightGrams
+import ru.posttrack.shared.TransactionManager
 import ru.posttrack.shipment.PostalAddress
 import ru.posttrack.shipment.PostalShipmentOrder
 import ru.posttrack.shipment.PostalShipmentProvider

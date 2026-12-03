@@ -4,10 +4,10 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.posttrack.pricing.DeliveryQuoteProvider
+import ru.posttrack.pricing.Money
 import ru.posttrack.pricing.QuoteCalculation
 import ru.posttrack.pricing.QuoteRequest
 import ru.posttrack.pricing.ServiceLevel
-import ru.posttrack.pricing.Money
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -21,6 +21,7 @@ class RussianPostQuoteProvider(
     private val token: String?,
     private val userKey: String?,
     private val clock: Clock,
+    private val baseUrl: String,
 ) : DeliveryQuoteProvider {
     override fun calculate(request: QuoteRequest): QuoteCalculation {
         if (token.isNullOrBlank() || userKey.isNullOrBlank()) throw QuoteProviderUnavailable()
@@ -38,7 +39,7 @@ class RussianPostQuoteProvider(
             )
         val httpRequest =
             HttpRequest
-                .newBuilder(URI.create(TARIFF_URL))
+                .newBuilder(URI.create("$baseUrl/1.0/tariff"))
                 .timeout(Duration.ofSeconds(15))
                 .header("Authorization", "AccessToken $token")
                 .header("X-User-Authorization", "Basic $userKey")
@@ -86,7 +87,6 @@ class RussianPostQuoteProvider(
         }
 
     companion object {
-        private const val TARIFF_URL = "https://otpravka-api.pochta.ru/1.0/tariff"
         private val JSON =
             Json {
                 ignoreUnknownKeys = true

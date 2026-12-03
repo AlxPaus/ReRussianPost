@@ -1,4 +1,4 @@
-package ru.posttrack.app.infrastructure.russianpost
+package ru.posttrack.history
 
 class TrackingProviderUnavailable : RuntimeException("Russian Post tracking API credentials are not configured")
 

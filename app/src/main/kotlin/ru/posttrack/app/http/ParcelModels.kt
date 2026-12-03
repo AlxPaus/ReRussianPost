@@ -1,10 +1,10 @@
 package ru.posttrack.app.http
 
 import kotlinx.serialization.Serializable
-import ru.posttrack.shared.PostalCode
 import ru.posttrack.pricing.DimensionsCm
 import ru.posttrack.pricing.ParcelParameters
 import ru.posttrack.pricing.WeightGrams
+import ru.posttrack.shared.PostalCode
 import ru.posttrack.shipment.PostalAddress
 
 @Serializable

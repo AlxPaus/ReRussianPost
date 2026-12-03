@@ -1,0 +1,15 @@
+services:
+  postal:
+    image: python:3.13-alpine
+    command: ["python", "/stub.py"]
+    volumes:
+      - ./tests/postal_stub.py:/stub.py:ro
+  app:
+    environment:
+      RUSSIAN_POST_BASE_URL: http://postal:8000
+      RUSSIAN_POST_TOKEN: test
+      RUSSIAN_POST_USER_KEY: test
+  tracking:
+    environment:
+      RUSSIAN_POST_TRACKING_BASE_URL: http://postal:8000
+      RUSSIAN_POST_TRACKING_TOKEN: test

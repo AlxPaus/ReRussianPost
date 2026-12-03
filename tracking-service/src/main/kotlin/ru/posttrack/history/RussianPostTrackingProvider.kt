@@ -1,9 +1,8 @@
-package ru.posttrack.app.infrastructure.russianpost
+package ru.posttrack.history
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.decodeFromJsonElement
 import ru.posttrack.shipment.TrackingNumber
 import ru.posttrack.tracking.PostalTrackingEvent
@@ -18,12 +17,13 @@ import java.time.OffsetDateTime
 class RussianPostTrackingProvider(
     private val client: HttpClient,
     private val token: String?,
+    private val baseUrl: String,
 ) : PostalTrackingProvider {
     override fun findHistory(trackingNumber: TrackingNumber): List<PostalTrackingEvent> {
         if (token.isNullOrBlank()) throw TrackingProviderUnavailable()
         val request =
             HttpRequest
-                .newBuilder(URI.create("$TRACKING_URL?barcodeList=${trackingNumber.value}"))
+                .newBuilder(URI.create("$baseUrl/tracking/api/external/v1/info?barcodeList=${trackingNumber.value}"))
                 .timeout(Duration.ofSeconds(15))
                 .header("Authorization", "ApiKey $token")
                 .header("Content-Type", "application/json")
@@ -59,7 +59,8 @@ class RussianPostTrackingProvider(
             val item =
                 response.firstOrNull { it.barcode == trackingNumber.value }
                     ?: response.singleOrNull()?.takeIf { it.barcode == null }
-            item?.trackingItemOperationGroupStatuses
+            item
+                ?.trackingItemOperationGroupStatuses
                 .orEmpty()
                 .flatMap { it.originTrackingHistoryItems.orEmpty() }
                 .mapNotNull { operation -> operation.toEvent(trackingNumber) }
@@ -76,8 +77,11 @@ class RussianPostTrackingProvider(
             humanStatus?.takeIf(String::isNotBlank)
                 ?: humanOperationStatus?.takeIf(String::isNotBlank)
                 ?: return null
-        val eventLocation = listOfNotNull(index, cityName, countryName).distinct().joinToString(", ")
-            .ifBlank { description?.takeIf(String::isNotBlank) ?: return null }
+        val eventLocation =
+            listOfNotNull(index, cityName, countryName)
+                .distinct()
+                .joinToString(", ")
+                .ifBlank { description?.takeIf(String::isNotBlank) ?: return null }
         val type = operationType ?: return null
         val attribute = operationAttr ?: return null
         val instant = OffsetDateTime.parse(date).toInstant()
@@ -85,7 +89,6 @@ class RussianPostTrackingProvider(
     }
 
     companion object {
-        private const val TRACKING_URL = "https://postapi.pochta.ru/tracking/api/external/v1/info"
         private val JSON =
             Json {
                 ignoreUnknownKeys = true

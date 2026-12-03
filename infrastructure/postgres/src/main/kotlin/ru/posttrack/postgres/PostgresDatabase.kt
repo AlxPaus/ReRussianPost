@@ -41,14 +41,17 @@ class PostgresDatabase private constructor(
         }
     }
 
-    fun migrate() {
+    fun migrate(
+        schema: String = DATABASE_SCHEMA,
+        location: String = "classpath:db/migration",
+    ) {
         Flyway
             .configure()
             .dataSource(dataSource)
-            .schemas(DATABASE_SCHEMA)
-            .defaultSchema(DATABASE_SCHEMA)
+            .schemas(schema)
+            .defaultSchema(schema)
             .createSchemas(true)
-            .locations("classpath:db/migration")
+            .locations(location)
             .load()
             .migrate()
     }
@@ -77,6 +80,9 @@ class PostgresDatabase private constructor(
                     driverClassName = "org.postgresql.Driver"
                     maximumPoolSize = config.maximumPoolSize
                     minimumIdle = 1
+                    connectionTimeout = 3000
+                    addDataSourceProperty("connectTimeout", "3")
+                    addDataSourceProperty("socketTimeout", "15")
                     isAutoCommit = false
                     transactionIsolation = "TRANSACTION_READ_COMMITTED"
                     poolName = "posttrack-postgres"

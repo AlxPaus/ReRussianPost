@@ -1,9 +1,9 @@
 package ru.posttrack.app.application
 
+import ru.posttrack.identity.UserId
 import ru.posttrack.identity.UserRole
 import ru.posttrack.shared.PostalCode
 import ru.posttrack.shared.TransactionManager
-import ru.posttrack.identity.UserId
 import ru.posttrack.shipment.Shipment
 import ru.posttrack.shipment.ShipmentId
 import ru.posttrack.shipment.ShipmentRepository

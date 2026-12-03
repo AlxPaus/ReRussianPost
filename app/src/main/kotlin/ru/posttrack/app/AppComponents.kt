@@ -5,9 +5,9 @@ import ru.posttrack.app.application.PricingApplicationService
 import ru.posttrack.app.application.ShipmentApplicationService
 import ru.posttrack.app.application.TrackingApplicationService
 import ru.posttrack.app.application.WarehouseApplicationService
+import ru.posttrack.app.infrastructure.TrackingClient
 import ru.posttrack.postgres.PostgresDatabase
 import ru.posttrack.postgres.PostgresDeliveryQuoteRepository
-import ru.posttrack.postgres.PostgresPostalTrackingEventRepository
 import ru.posttrack.postgres.PostgresPickupCodeRepository
 import ru.posttrack.postgres.PostgresShipmentRepository
 import ru.posttrack.postgres.PostgresStorageCellRepository
@@ -15,7 +15,6 @@ import ru.posttrack.postgres.PostgresTrackingEventRepository
 import ru.posttrack.postgres.PostgresUserRepository
 import ru.posttrack.pricing.DeliveryQuoteProvider
 import ru.posttrack.shipment.PostalShipmentProvider
-import ru.posttrack.tracking.PostalTrackingProvider
 import ru.posttrack.warehouse.PickupCodeGenerator
 import ru.posttrack.warehouse.PickupCodeHasher
 import java.security.SecureRandom
@@ -26,7 +25,7 @@ class AppComponents(
     database: PostgresDatabase,
     quoteProvider: DeliveryQuoteProvider,
     shipmentProvider: PostalShipmentProvider,
-    trackingProvider: PostalTrackingProvider,
+    trackingProvider: TrackingClient,
     codeHasher: PickupCodeHasher,
     clock: Clock,
 ) {
@@ -50,7 +49,7 @@ class AppComponents(
     val tracking =
         TrackingApplicationService(
             shipmentRepository,
-            PostgresPostalTrackingEventRepository(database),
+            trackingProvider::timeline,
             trackingProvider,
             database,
             access,

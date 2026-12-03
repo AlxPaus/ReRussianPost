@@ -1,9 +1,9 @@
 package ru.posttrack.postgres
 
 import ru.posttrack.shipment.ShipmentId
-import ru.posttrack.tracking.TrackingEventId
 import ru.posttrack.shipment.ShipmentStatus
 import ru.posttrack.tracking.TrackingEvent
+import ru.posttrack.tracking.TrackingEventId
 import ru.posttrack.tracking.TrackingEventRepository
 import java.sql.ResultSet
 import java.time.LocalDate
@@ -40,7 +40,7 @@ class PostgresTrackingEventRepository(
     }
 }
 
-private fun ResultSet.toTrackingEvent(): TrackingEvent =
+internal fun ResultSet.toTrackingEvent(): TrackingEvent =
     TrackingEvent.restore(
         id = TrackingEventId(getObject("id", UUID::class.java)),
         shipmentId = ShipmentId(getObject("shipment_id", UUID::class.java)),
