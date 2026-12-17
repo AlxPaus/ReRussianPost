@@ -1,0 +1,32 @@
+name: PostTrack
+targets:
+  PostTrack:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources: [PostTrackApp.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ru.posttrack.mobile
+        SWIFT_VERSION: "5.0"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        FRAMEWORK_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: "$(inherited) -framework PostTrackKit"
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: PostTrack
+        CADisableMinimumFrameDurationOnPhone: true
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations: {}
+        UILaunchScreen: {}
+        NSLocalNetworkUsageDescription: Для подключения к серверу PostTrack в локальной сети.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    preBuildScripts:
+      - name: Build PostTrackKit
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/../.."
+          ./gradlew -p mobile embedAndSignAppleFrameworkForXcode

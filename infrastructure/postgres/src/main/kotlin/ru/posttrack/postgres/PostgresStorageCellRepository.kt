@@ -11,6 +11,20 @@ import java.util.UUID
 class PostgresStorageCellRepository(
     private val database: PostgresDatabase,
 ) : StorageCellRepository {
+    override fun findAvailable(postOffice: PostalCode): StorageCell? {
+        val sql =
+            """
+            SELECT * FROM posttrack.storage_cells
+            WHERE post_office_index = ? AND occupied_by_shipment_id IS NULL
+            ORDER BY rack, shelf, cell
+            LIMIT 1
+            """.trimIndent()
+        return database.connection().prepareStatement(sql).use { statement ->
+            statement.setString(1, postOffice.value)
+            statement.executeQuery().use { rows -> if (rows.next()) rows.toStorageCell() else null }
+        }
+    }
+
     override fun findByShipmentId(shipmentId: ShipmentId): StorageCell? = find("WHERE occupied_by_shipment_id = ?", shipmentId.value)
 
     override fun findByIdForUpdate(id: StorageCellId): StorageCell? = find("WHERE id = ? FOR UPDATE", id.value)

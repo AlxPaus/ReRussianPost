@@ -55,6 +55,15 @@ class WarehouseApplicationService(
             storageCell
         }
 
+    fun availableCell(
+        userId: UserId,
+        postOffice: PostalCode,
+    ): StorageCell =
+        transactions.execute {
+            access.requireRole(userId, UserRole.OPERATOR)
+            cells.findAvailable(postOffice) ?: throw EntityNotFound("Available storage cell")
+        }
+
     fun findCell(
         userId: UserId,
         shipmentId: ShipmentId,

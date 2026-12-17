@@ -103,11 +103,18 @@ def scenario():
 
     compose("exec", "-T", "postgres", "psql", "-U", "posttrack", "-v", "ON_ERROR_STOP=1",
             input=f"UPDATE posttrack.tracking_events SET published_at = NULL WHERE shipment_id = '{shipment['id']}';")
+    available = "/storage-cells/available/190000"
+    request("GET", available, CLIENT, status=403)
+    request("POST", "/storage-cells", OPERATOR, {"postOffice": "101000", "rack": 1, "shelf": 2, "cell": 3}, 201)
+    request("GET", available, OPERATOR, status=404)
     cell = request("POST", "/storage-cells", OPERATOR, {"postOffice": "190000", "rack": 1, "shelf": 2, "cell": 3}, 201)
+    assert request("GET", available, OPERATOR)["id"] == cell["id"]
     request("PUT", item + "/storage-cell", OPERATOR, {"cellId": cell["id"]})
+    request("GET", available, OPERATOR, status=404)
     pickup = request("POST", item + "/pickup-code", OPERATOR, status=201)
     request("POST", item + "/deliver", OPERATOR, {"code": "wrong"}, 422)
     assert request("POST", item + "/deliver", OPERATOR, pickup)["delivered"]
+    assert request("GET", available, OPERATOR)["id"] == cell["id"]
     eventually(lambda: statuses() == expected + ["READY_FOR_PICKUP", "DELIVERED"])
     events = request("GET", timeline)
     assert len({event["id"] for event in events}) == 5

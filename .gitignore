@@ -22,3 +22,6 @@ out/
 .env
 .env.*
 !.env.example
+local.properties
+mobile/iosApp/**/xcuserdata/
+mobile/iosApp/DerivedData/

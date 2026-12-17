@@ -1,9 +1,8 @@
 import json
 import time
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
-
-BARCODE = "12345678901234"
 
 
 class PostalHandler(BaseHTTPRequestHandler):
@@ -21,6 +20,9 @@ class PostalHandler(BaseHTTPRequestHandler):
             if body["index-to"] == "190001":
                 print("Waiting on in-flight tariff", flush=True)
                 time.sleep(4)
+            if body["index-to"] == "190002":
+                time.sleep(5)
+                return self.reply({}, 503)
             if body["index-to"] == "000000":
                 return self.reply({}, 422)
             return self.reply({"total-rate": 10000, "total-vat": 2000, "delivery-time": {"max-days": 3}})
@@ -31,21 +33,26 @@ class PostalHandler(BaseHTTPRequestHandler):
     def do_PUT(self):
         if self.path == "/1.0/user/backlog":
             order, = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-            self.server.order_number = order["order-num"]
+            self.server.orders.add(order["order-num"])
             return self.reply({"result-ids": [1]})
         self.reply({}, 404)
 
     def do_GET(self):
         url = urlsplit(self.path)
         params = parse_qs(url.query)
-        if url.path == "/1.0/shipment/search" and params["query"] == [self.server.order_number]:
-            return self.reply([{"order-num": self.server.order_number, "barcode": BARCODE}])
-        if url.path == "/tracking/api/external/v1/info" and params["barcodeList"] == [BARCODE]:
+        if url.path == "/1.0/shipment/search" and params["query"][0] in self.server.orders:
+            order = params["query"][0]
+            barcode = f"{uuid.UUID(order).int % 10**14:014d}"
+            return self.reply([{"order-num": order, "barcode": barcode}])
+        if url.path == "/tracking/api/external/v1/info":
+            barcode = params["barcodeList"][0]
             operation = {"date": "2026-01-01T12:00:00Z", "humanStatus": "Accepted",
                          "operationType": 1, "operationAttr": 1, "cityName": "Moscow"}
-            return self.reply({"barcode": BARCODE, "trackingItemOperationGroupStatuses":
+            return self.reply({"barcode": barcode, "trackingItemOperationGroupStatuses":
                 [{"originTrackingHistoryItems": [operation]}]})
         self.reply({}, 404)
 
 
-ThreadingHTTPServer(("0.0.0.0", 8000), PostalHandler).serve_forever()
+server = ThreadingHTTPServer(("0.0.0.0", 8000), PostalHandler)
+server.orders = set()
+server.serve_forever()

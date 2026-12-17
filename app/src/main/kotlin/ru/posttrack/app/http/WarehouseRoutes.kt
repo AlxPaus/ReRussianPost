@@ -15,6 +15,11 @@ import ru.posttrack.shared.PostalCode
 import ru.posttrack.warehouse.StorageCellId
 
 internal fun Route.warehouseRoutes(services: AppComponents) {
+    get("/storage-cells/available/{postOffice}") {
+        val postOffice = PostalCode(call.parameters["postOffice"].orEmpty())
+        val cell = withContext(Dispatchers.IO) { services.warehouse.availableCell(call.userId(), postOffice) }
+        call.respond(cell.toResponse())
+    }
     route("/shipments/{id}") {
         get("/storage-cell") {
             val cell = withContext(Dispatchers.IO) { services.warehouse.findCell(call.userId(), call.shipmentId()) }
